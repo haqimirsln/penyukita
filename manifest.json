@@ -1,0 +1,19 @@
+{
+  "name": "Penyu: The Turtles of Malaysia",
+  "short_name": "Penyu",
+  "description": "A premium digital encyclopedia of Malaysia's 24 turtle species",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#002B36",
+  "theme_color": "#002B36",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐢</text></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "categories": ["education", "reference"],
+  "lang": "en"
+}

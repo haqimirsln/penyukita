@@ -1,0 +1,2874 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B1D26" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Penyu: The Turtles of Malaysia — A premium interactive encyclopedia" />
+  <title>Penyu: The Turtles of Malaysia</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐢</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Outfit:wght@200..700&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+  <style>
+    :root {
+      --ocean-deep: #0B1D26;
+      --ocean-mid: #0F2B38;
+      --ocean-light: #163544;
+      --sand: #F6F3EE;
+      --sand-warm: #FAF8F3;
+      --cream: #FFFDF8;
+      --teal: #0D9488;
+      --teal-bright: #14B8A6;
+      --teal-light: #CCFBF1;
+      --teal-glow: rgba(13, 148, 136, 0.15);
+      --emerald: #059669;
+      --emerald-light: #D1FAE5;
+      --amber: #D97706;
+      --amber-light: #FEF3C7;
+      --crimson: #DC2626;
+      --crimson-light: #FEE2E2;
+      --coral: #F97316;
+      --coral-light: #FFEDD5;
+      --sky: #0EA5E9;
+      --sky-light: #E0F2FE;
+      --slate: #64748B;
+      --slate-light: #94A3B8;
+      --text: #1E293B;
+      --text-muted: #475569;
+      --glass: rgba(255, 255, 255, 0.7);
+      --glass-border: rgba(255, 255, 255, 0.18);
+      --radius-sm: 12px;
+      --radius-md: 20px;
+      --radius-lg: 28px;
+      --radius-xl: 40px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: 'Outfit', -apple-system, sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    .display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.15);
+      border-radius: 3px;
+    }
+
+    /* ── Reading Progress Bar ──────────────────────── */
+    .reading-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--teal), var(--teal-bright), var(--emerald));
+      z-index: 9999;
+      transition: width 0.1s linear;
+      border-radius: 0 2px 2px 0;
+    }
+
+    /* ── Animations ────────────────────────────────── */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(50px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes scaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    @keyframes gentlePulse {
+
+      0%,
+      100% {
+        opacity: 0.35;
+      }
+
+      50% {
+        opacity: 0.7;
+      }
+    }
+
+    @keyframes waveMove {
+      0% {
+        transform: translateX(0) translateZ(0);
+      }
+
+      50% {
+        transform: translateX(-25%) translateZ(0);
+      }
+
+      100% {
+        transform: translateX(-50%) translateZ(0);
+      }
+    }
+
+    @keyframes shimmer {
+      0% {
+        background-position: -200% center;
+      }
+
+      100% {
+        background-position: 200% center;
+      }
+    }
+
+    @keyframes bounceIn {
+      0% {
+        transform: scale(0);
+        opacity: 0;
+      }
+
+      50% {
+        transform: scale(1.15);
+      }
+
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(-10px) rotate(0deg);
+        opacity: 1;
+      }
+
+      100% {
+        transform: translateY(40px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    .animate-in {
+      opacity: 0;
+      transform: translateY(45px);
+      transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .animate-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── Navigation ────────────────────────────────── */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 18px clamp(20px, 4vw, 60px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .nav.scrolled {
+      background: rgba(255, 253, 248, 0.88);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+      padding: 12px clamp(20px, 4vw, 60px);
+      box-shadow: 0 1px 20px rgba(0, 0, 0, 0.03);
+    }
+
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: white;
+      text-decoration: none;
+      transition: color 0.4s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-logo-icon {
+      font-size: 22px;
+    }
+
+    .nav.scrolled .nav-logo {
+      color: var(--ocean-deep);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 14px;
+      font-weight: 400;
+      transition: color 0.3s;
+      letter-spacing: 0.01em;
+    }
+
+    .nav.scrolled .nav-links a {
+      color: var(--text-muted);
+    }
+
+    .nav-links a:hover {
+      color: var(--teal-bright);
+    }
+
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+    }
+
+    /* ── Hero ──────────────────────────────────────── */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: var(--ocean-deep);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .hero-ocean-bg {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .hero-wave {
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 200%;
+      height: 120px;
+      opacity: 0.06;
+    }
+
+    .hero-wave-1 {
+      animation: waveMove 12s linear infinite;
+    }
+
+    .hero-wave-2 {
+      animation: waveMove 8s linear infinite reverse;
+      bottom: 10px;
+      opacity: 0.04;
+    }
+
+    .hero-gradient {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(13, 148, 136, 0.12) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 30%, rgba(14, 165, 233, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 100%, rgba(0, 0, 0, 0.4) 0%, transparent 60%);
+    }
+
+    .hero-particles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .hero-particle {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 50%;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .hero-carousel {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    .hero-slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 1.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .hero-slide.active {
+      opacity: 1;
+    }
+
+    .hero-slide img {
+      max-width: min(65vw, 550px);
+      max-height: 50vh;
+      object-fit: contain;
+      filter: drop-shadow(0 40px 80px rgba(0, 0, 0, 0.5));
+      transition: transform 10s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .hero-slide.active img {
+      transform: scale(1.04) translateY(-8px);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      padding: 0 clamp(24px, 5vw, 80px) clamp(48px, 10vh, 100px);
+      animation: fadeInUp 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      background: rgba(13, 148, 136, 0.15);
+      border: 1px solid rgba(13, 148, 136, 0.25);
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--teal-bright);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .hero-species-label {
+      font-size: clamp(13px, 1.8vw, 16px);
+      color: var(--teal-bright);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 500;
+      margin-bottom: 8px;
+      min-height: 24px;
+      transition: all 0.5s;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(46px, 7.5vw, 110px);
+      color: white;
+      line-height: 0.95;
+      letter-spacing: -0.025em;
+      margin-bottom: 20px;
+      font-weight: 700;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      background: linear-gradient(135deg, var(--teal-bright), #34D399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(15px, 1.6vw, 19px);
+      color: rgba(255, 255, 255, 0.55);
+      max-width: 480px;
+      line-height: 1.6;
+      font-weight: 300;
+    }
+
+    .hero-indicators {
+      display: flex;
+      gap: 8px;
+      margin-top: 36px;
+    }
+
+    .hero-indicator {
+      width: 36px;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all 0.45s;
+      border: none;
+      padding: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-indicator.active {
+      background: rgba(255, 255, 255, 0.18);
+      width: 56px;
+    }
+
+    .hero-indicator-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      background: var(--teal-bright);
+      border-radius: 2px;
+      width: 0%;
+    }
+
+    .hero-indicator.active .hero-indicator-fill {
+      animation: indicatorFill 5s linear forwards;
+    }
+
+    @keyframes indicatorFill {
+      from {
+        width: 0%;
+      }
+
+      to {
+        width: 100%;
+      }
+    }
+
+    .hero-fun-fact {
+      margin-top: 24px;
+      padding: 12px 18px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.5);
+      max-width: 420px;
+      line-height: 1.5;
+      transition: opacity 0.5s;
+    }
+
+    .hero-fun-fact strong {
+      color: var(--teal-bright);
+    }
+
+    .hero-scroll-hint {
+      position: absolute;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      color: rgba(255, 255, 255, 0.25);
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      animation: gentlePulse 3s infinite;
+    }
+
+    .hero-scroll-hint svg {
+      animation: float 2.5s infinite;
+    }
+
+    /* ── Quick Stats Banner ────────────────────────── */
+    .stats-banner {
+      background: white;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      padding: 0 clamp(20px, 5vw, 80px);
+      position: relative;
+      z-index: 5;
+    }
+
+    .stats-banner-inner {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 700px) {
+      .stats-banner-inner {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stat-item {
+      padding: 28px 20px;
+      text-align: center;
+      border-right: 1px solid rgba(0, 0, 0, 0.05);
+      position: relative;
+    }
+
+    .stat-item:last-child {
+      border-right: none;
+    }
+
+    @media (max-width: 700px) {
+      .stat-item:nth-child(2) {
+        border-right: none;
+      }
+
+      .stat-item:nth-child(3),
+      .stat-item:nth-child(4) {
+        border-top: 1px solid rgba(0, 0, 0, 0.05);
+      }
+    }
+
+    .stat-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--ocean-deep);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--slate);
+      margin-top: 4px;
+      font-weight: 400;
+    }
+
+    .stat-emoji {
+      font-size: 20px;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    /* ── Sections ──────────────────────────────────── */
+    .section {
+      padding: clamp(64px, 10vh, 120px) clamp(20px, 5vw, 80px);
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .section-full {
+      padding: clamp(64px, 10vh, 120px) clamp(20px, 5vw, 80px);
+    }
+
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--teal);
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .section-label-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--teal);
+      border-radius: 50%;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(34px, 5vw, 60px);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+      font-weight: 700;
+      color: var(--ocean-deep);
+    }
+
+    .section-desc {
+      font-size: clamp(16px, 1.4vw, 19px);
+      color: var(--text-muted);
+      max-width: 580px;
+      line-height: 1.65;
+      font-weight: 300;
+    }
+
+    /* ── Terengganu Hotspot ────────────────────────── */
+    .hotspot-section {
+      background: var(--ocean-deep);
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hotspot-section::before {
+      content: '';
+      position: absolute;
+      top: -30%;
+      right: -15%;
+      width: 50%;
+      height: 160%;
+      background: radial-gradient(ellipse, rgba(13, 148, 136, 0.1) 0%, transparent 70%);
+    }
+
+    .hotspot-section::after {
+      content: '';
+      position: absolute;
+      bottom: -20%;
+      left: -10%;
+      width: 40%;
+      height: 100%;
+      background: radial-gradient(ellipse, rgba(14, 165, 233, 0.06) 0%, transparent 70%);
+    }
+
+    .hotspot-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: start;
+      margin-top: 48px;
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (max-width: 900px) {
+      .hotspot-grid {
+        grid-template-columns: 1fr;
+        gap: 36px;
+      }
+    }
+
+    .hotspot-number {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(72px, 12vw, 140px);
+      font-weight: 900;
+      line-height: 1;
+      background: linear-gradient(135deg, var(--teal-bright), #34D399, var(--sky));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hotspot-label {
+      font-size: 20px;
+      color: rgba(255, 255, 255, 0.55);
+      font-weight: 300;
+      margin-bottom: 24px;
+    }
+
+    .hotspot-detail {
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.45);
+      line-height: 1.75;
+    }
+
+    .hotspot-bento {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .bento-card {
+      padding: 26px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .bento-card:hover {
+      background: rgba(255, 255, 255, 0.07);
+      transform: translateY(-3px);
+      border-color: rgba(13, 148, 136, 0.2);
+    }
+
+    .bento-card.span-2 {
+      grid-column: span 2;
+    }
+
+    .bento-card-emoji {
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+
+    .bento-card-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 34px;
+      font-weight: 700;
+      color: var(--teal-bright);
+      margin-bottom: 2px;
+    }
+
+    .bento-card-title {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.75);
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .bento-card-desc {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.35);
+      line-height: 1.55;
+    }
+
+    /* SEATRU Callout */
+    .seatru-callout {
+      margin-top: 32px;
+      padding: 24px;
+      background: rgba(13, 148, 136, 0.08);
+      border: 1px solid rgba(13, 148, 136, 0.15);
+      border-radius: var(--radius-md);
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      position: relative;
+      z-index: 1;
+    }
+
+    .seatru-callout-icon {
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .seatru-callout-text {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.6);
+      line-height: 1.6;
+    }
+
+    .seatru-callout-text strong {
+      color: var(--teal-bright);
+    }
+
+    /* ── Filter Tabs ──────────────────────────────── */
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 40px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .filter-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-tab {
+      flex-shrink: 0;
+      padding: 10px 22px;
+      border-radius: 100px;
+      border: 1.5px solid rgba(0, 0, 0, 0.08);
+      background: transparent;
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      white-space: nowrap;
+    }
+
+    .filter-tab:hover {
+      border-color: var(--teal);
+      color: var(--teal);
+    }
+
+    .filter-tab.active {
+      background: var(--ocean-deep);
+      color: white;
+      border-color: var(--ocean-deep);
+    }
+
+    .filter-tab .tab-emoji {
+      margin-right: 4px;
+    }
+
+    .filter-tab .tab-count {
+      display: inline-block;
+      margin-left: 5px;
+      font-size: 11px;
+      opacity: 0.5;
+    }
+
+    /* ── Species Cards ────────────────────────────── */
+    .species-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 700px) {
+      .species-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .species-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      position: relative;
+    }
+
+    .species-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.08), 0 8px 24px rgba(0, 0, 0, 0.04);
+    }
+
+    .species-card-image {
+      width: 100%;
+      aspect-ratio: 4/3;
+      background: linear-gradient(145deg, #0a1a20, #0f2830);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .species-card-image img {
+      max-width: 78%;
+      max-height: 78%;
+      object-fit: contain;
+      transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+      filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.35));
+    }
+
+    .species-card:hover .species-card-image img {
+      transform: scale(1.1) rotate(-2deg);
+    }
+
+    .species-card-image-placeholder {
+      font-size: 56px;
+      opacity: 0.25;
+    }
+
+    .species-card-image-badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      padding: 4px 12px;
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+
+    .species-card-body {
+      padding: 22px 24px 24px;
+    }
+
+    .species-card-category {
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--slate-light);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .species-card-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 2px;
+      line-height: 1.15;
+      color: var(--ocean-deep);
+    }
+
+    .species-card-scientific {
+      font-size: 13px;
+      color: var(--slate-light);
+      font-style: italic;
+      margin-bottom: 14px;
+    }
+
+    .species-card-traits {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .trait-badge {
+      padding: 4px 12px;
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .status-cr {
+      background: var(--crimson-light);
+      color: var(--crimson);
+    }
+
+    .status-en {
+      background: var(--coral-light);
+      color: var(--coral);
+    }
+
+    .status-vu {
+      background: var(--amber-light);
+      color: var(--amber);
+    }
+
+    .status-lc {
+      background: var(--emerald-light);
+      color: var(--emerald);
+    }
+
+    .status-ne {
+      background: rgba(0, 0, 0, 0.05);
+      color: var(--slate);
+    }
+
+    .trait-tag {
+      background: var(--sand);
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Fun fact on card */
+    .species-card-funfact {
+      padding: 10px 14px;
+      background: linear-gradient(135deg, var(--teal-glow), rgba(14, 165, 233, 0.06));
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .species-card-funfact strong {
+      color: var(--teal);
+    }
+
+    .species-card-expand {
+      font-size: 13px;
+      color: var(--teal);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .species-card-expand svg {
+      transition: transform 0.3s;
+    }
+
+    .species-card:hover .species-card-expand svg {
+      transform: translateX(5px);
+    }
+
+    /* ── Modal ─────────────────────────────────────── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(11, 29, 38, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      animation: fadeIn 0.25s;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: var(--radius-xl);
+      max-width: 740px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      animation: scaleIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      scrollbar-width: thin;
+    }
+
+    .modal-close {
+      position: sticky;
+      top: 14px;
+      float: right;
+      margin: 14px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      background: var(--sand);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      transition: all 0.3s;
+      font-size: 18px;
+    }
+
+    .modal-close:hover {
+      background: var(--teal-light);
+      transform: rotate(90deg);
+    }
+
+    .modal-image {
+      width: 100%;
+      aspect-ratio: 16/10;
+      background: linear-gradient(145deg, #0a1a20, #0f2830);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    }
+
+    .modal-image img {
+      max-width: 65%;
+      max-height: 78%;
+      object-fit: contain;
+      filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.45));
+    }
+
+    .modal-body {
+      padding: 32px 36px 40px;
+    }
+
+    .modal-species-name {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(30px, 4.5vw, 40px);
+      font-weight: 700;
+      line-height: 1.1;
+      margin-bottom: 4px;
+      color: var(--ocean-deep);
+    }
+
+    .modal-scientific {
+      font-size: 16px;
+      color: var(--slate-light);
+      font-style: italic;
+      margin-bottom: 20px;
+    }
+
+    .modal-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+
+    .modal-badge {
+      padding: 6px 16px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .modal-funfact-banner {
+      padding: 16px 20px;
+      background: linear-gradient(135deg, #F0FDFA, #E0F2FE);
+      border: 1px solid rgba(13, 148, 136, 0.12);
+      border-radius: var(--radius-md);
+      margin-bottom: 28px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .modal-funfact-banner-icon {
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .modal-funfact-banner-text {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-muted);
+    }
+
+    .modal-funfact-banner-text strong {
+      color: var(--teal);
+    }
+
+    .modal-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .modal-stat {
+      padding: 18px;
+      background: var(--sand);
+      border-radius: var(--radius-sm);
+      text-align: center;
+    }
+
+    .modal-stat-value {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--ocean-deep);
+    }
+
+    .modal-stat-label {
+      font-size: 11px;
+      color: var(--slate-light);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-top: 2px;
+    }
+
+    .modal-section {
+      margin-bottom: 22px;
+    }
+
+    .modal-section-title {
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--slate-light);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .modal-section-text {
+      font-size: 15px;
+      line-height: 1.75;
+      color: var(--text-muted);
+    }
+
+    /* ── Size Comparison ──────────────────────────── */
+    .size-section {
+      background: var(--ocean-deep);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .size-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 30% 80%, rgba(13, 148, 136, 0.08) 0%, transparent 60%),
+        radial-gradient(ellipse at 70% 20%, rgba(14, 165, 233, 0.05) 0%, transparent 50%);
+    }
+
+    .size-ground {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .size-comparison {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: clamp(12px, 3vw, 48px);
+      padding: 60px 0 40px;
+      margin-top: 48px;
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (max-width: 640px) {
+      .size-comparison {
+        gap: 8px;
+        padding: 40px 0 30px;
+      }
+    }
+
+    .size-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+    }
+
+    .size-item:hover {
+      transform: translateY(-6px);
+    }
+
+    .size-visual {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .size-visual img {
+      object-fit: contain;
+      filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.4));
+      transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .size-item:hover .size-visual img {
+      filter: drop-shadow(0 12px 36px rgba(13, 148, 136, 0.3));
+      transform: scale(1.05);
+    }
+
+    .size-human-img {
+      filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.3)) brightness(0) invert(0.15) !important;
+    }
+
+    .size-item:hover .size-human-img {
+      filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.3)) brightness(0) invert(0.25) !important;
+    }
+
+    .size-height-line {
+      position: absolute;
+      right: -8px;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .size-height-line::before,
+    .size-height-line::after {
+      content: '';
+      position: absolute;
+      right: -3px;
+      width: 7px;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .size-height-line::before {
+      top: 0;
+    }
+
+    .size-height-line::after {
+      bottom: 0;
+    }
+
+    .size-info {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .size-name {
+      font-size: clamp(10px, 1.2vw, 13px);
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.8);
+      text-align: center;
+      max-width: 100px;
+      white-space: nowrap;
+    }
+
+    .size-value {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(14px, 1.6vw, 20px);
+      font-weight: 700;
+      color: var(--teal-bright);
+    }
+
+    .size-status-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    .size-ruler {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* ── Conservation ──────────────────────────────── */
+    .conservation-section {
+      background: linear-gradient(180deg, var(--cream) 0%, var(--sand-warm) 100%);
+    }
+
+    .iucn-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 28px;
+      margin-bottom: 40px;
+    }
+
+    .iucn-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background: white;
+      border-radius: 100px;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      font-size: 13px;
+      font-weight: 500;
+      transition: transform 0.2s;
+    }
+
+    .iucn-item:hover {
+      transform: scale(1.03);
+    }
+
+    .iucn-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .status-bar {
+      display: flex;
+      gap: 4px;
+      height: 52px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .status-bar-segment {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 15px;
+      transition: flex 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      border-radius: 6px;
+    }
+
+    /* ── Timeline ──────────────────────────────────── */
+    .timeline-section {
+      background: var(--ocean-deep);
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .timeline-section::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 2px;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      transform: translateX(-50%);
+    }
+
+    .timeline {
+      position: relative;
+      max-width: 800px;
+      margin: 48px auto 0;
+    }
+
+    .timeline-item {
+      display: flex;
+      gap: 24px;
+      margin-bottom: 36px;
+      position: relative;
+    }
+
+    .timeline-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .timeline-dot {
+      width: 14px;
+      height: 14px;
+      background: var(--teal-bright);
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 4px;
+      box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.2);
+      z-index: 1;
+    }
+
+    .timeline-content {
+      flex: 1;
+    }
+
+    .timeline-year {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--teal-bright);
+      margin-bottom: 4px;
+    }
+
+    .timeline-text {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.5);
+      line-height: 1.65;
+    }
+
+    /* ── Quiz ──────────────────────────────────────── */
+    .quiz-section {
+      background: linear-gradient(135deg, #F0FDFA, #E0F2FE, #F0F9FF);
+    }
+
+    .quiz-card {
+      max-width: 680px;
+      margin: 40px auto 0;
+      background: white;
+      border-radius: var(--radius-xl);
+      padding: 40px;
+      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.06);
+      border: 1px solid rgba(0, 0, 0, 0.04);
+    }
+
+    .quiz-progress {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 28px;
+    }
+
+    .quiz-progress-dot {
+      flex: 1;
+      height: 4px;
+      border-radius: 2px;
+      background: rgba(0, 0, 0, 0.06);
+      transition: background 0.4s;
+    }
+
+    .quiz-progress-dot.done {
+      background: var(--teal);
+    }
+
+    .quiz-progress-dot.current {
+      background: linear-gradient(90deg, var(--teal), var(--teal-bright));
+    }
+
+    .quiz-question-number {
+      font-size: 12px;
+      color: var(--teal);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .quiz-question {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ocean-deep);
+      line-height: 1.3;
+      margin-bottom: 24px;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .quiz-option {
+      padding: 14px 20px;
+      border: 1.5px solid rgba(0, 0, 0, 0.08);
+      border-radius: var(--radius-sm);
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: white;
+      text-align: left;
+      color: var(--text);
+    }
+
+    .quiz-option:hover {
+      border-color: var(--teal);
+      background: var(--teal-light);
+    }
+
+    .quiz-option.correct {
+      border-color: var(--emerald);
+      background: var(--emerald-light);
+      color: var(--emerald);
+      font-weight: 600;
+    }
+
+    .quiz-option.wrong {
+      border-color: var(--crimson);
+      background: var(--crimson-light);
+      color: var(--crimson);
+    }
+
+    .quiz-option.disabled {
+      pointer-events: none;
+      opacity: 0.5;
+    }
+
+    .quiz-explanation {
+      margin-top: 18px;
+      padding: 16px;
+      background: var(--sand);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      animation: slideUp 0.4s;
+    }
+
+    .quiz-next-btn {
+      margin-top: 20px;
+      padding: 12px 28px;
+      background: var(--ocean-deep);
+      color: white;
+      border: none;
+      border-radius: 100px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .quiz-next-btn:hover {
+      background: var(--teal);
+      transform: translateY(-1px);
+    }
+
+    .quiz-result {
+      text-align: center;
+      animation: scaleIn 0.5s;
+    }
+
+    .quiz-result-emoji {
+      font-size: 64px;
+      margin-bottom: 16px;
+    }
+
+    .quiz-result-score {
+      font-family: 'Playfair Display', serif;
+      font-size: 48px;
+      font-weight: 900;
+      color: var(--ocean-deep);
+    }
+
+    .quiz-result-label {
+      font-size: 16px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .quiz-result-msg {
+      font-size: 18px;
+      color: var(--teal);
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+
+    /* ── Invasive Warning ──────────────────────────── */
+    .invasive-warning {
+      background: linear-gradient(135deg, #FEF2F2, #FFF7ED);
+      border: 1.5px solid #FECACA;
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      margin-top: 32px;
+    }
+
+    .invasive-warning-icon {
+      width: 48px;
+      height: 48px;
+      background: #FEE2E2;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 14px;
+    }
+
+    .invasive-warning h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--crimson);
+      margin-bottom: 8px;
+    }
+
+    .invasive-warning p {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text-muted);
+    }
+
+    /* ── Comparison Table ──────────────────────────── */
+    .comparison-table-wrapper {
+      overflow-x: auto;
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      background: white;
+      margin-top: 32px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.03);
+    }
+
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .comparison-table thead th {
+      padding: 16px 20px;
+      text-align: left;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--slate-light);
+      font-weight: 600;
+      background: var(--sand);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      white-space: nowrap;
+    }
+
+    .comparison-table tbody td {
+      padding: 16px 20px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.03);
+      vertical-align: middle;
+    }
+
+    .comparison-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .comparison-table tbody tr {
+      transition: background 0.2s;
+    }
+
+    .comparison-table tbody tr:hover {
+      background: rgba(13, 148, 136, 0.03);
+    }
+
+    .table-species-name {
+      font-weight: 600;
+      color: var(--ocean-deep);
+    }
+
+    .table-scientific {
+      font-style: italic;
+      color: var(--slate-light);
+      font-size: 12px;
+    }
+
+    /* ── How to Help (CTA) ────────────────────────── */
+    .cta-section {
+      background: linear-gradient(135deg, var(--ocean-deep) 0%, #0F3040 50%, #0B2B30 100%);
+      color: white;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 30% 50%, rgba(13, 148, 136, 0.15), transparent 60%),
+        radial-gradient(circle at 70% 50%, rgba(14, 165, 233, 0.1), transparent 60%);
+    }
+
+    .cta-content {
+      position: relative;
+      z-index: 1;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .cta-emoji {
+      font-size: 56px;
+      margin-bottom: 20px;
+    }
+
+    .cta-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-top: 40px;
+      text-align: left;
+    }
+
+    .cta-action {
+      padding: 24px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-md);
+      transition: all 0.4s;
+    }
+
+    .cta-action:hover {
+      background: rgba(255, 255, 255, 0.08);
+      transform: translateY(-3px);
+      border-color: rgba(13, 148, 136, 0.3);
+    }
+
+    .cta-action-emoji {
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+
+    .cta-action-title {
+      font-weight: 600;
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+
+    .cta-action-desc {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.45);
+      line-height: 1.55;
+    }
+
+    /* ── Footer ────────────────────────────────────── */
+    .footer {
+      background: #050E13;
+      color: rgba(255, 255, 255, 0.4);
+      padding: 56px clamp(20px, 5vw, 80px) 28px;
+    }
+
+    .footer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 32px;
+      margin-bottom: 40px;
+    }
+
+    .footer-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 6px;
+    }
+
+    .footer-tagline {
+      font-size: 13px;
+      max-width: 280px;
+      line-height: 1.6;
+    }
+
+    .footer-col-title {
+      color: rgba(255, 255, 255, 0.25);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .footer-link {
+      color: rgba(255, 255, 255, 0.5);
+      display: block;
+      margin-bottom: 8px;
+      text-decoration: none;
+      font-size: 13px;
+      transition: color 0.2s;
+    }
+
+    .footer-link:hover {
+      color: var(--teal-bright);
+    }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .hero-content {
+        padding: 0 20px 100px;
+      }
+
+      .hero-title {
+        font-size: 42px;
+      }
+
+      .hero-fun-fact {
+        font-size: 12px;
+        max-width: 100%;
+      }
+
+      .hero-slide img {
+        max-width: 80vw;
+        max-height: 40vh;
+      }
+
+      .stat-number {
+        font-size: 28px;
+      }
+
+      .stat-item {
+        padding: 20px 12px;
+      }
+
+      .section,
+      .section-full {
+        padding: 48px 16px;
+      }
+
+      .section-title {
+        font-size: 30px;
+      }
+
+      .hotspot-bento {
+        grid-template-columns: 1fr;
+      }
+
+      .bento-card.span-2 {
+        grid-column: span 1;
+      }
+
+      .size-comparison {
+        overflow-x: auto;
+        justify-content: flex-start;
+        padding-left: 16px;
+        padding-right: 16px;
+        -webkit-overflow-scrolling: touch;
+        gap: 6px;
+      }
+
+      .size-item {
+        min-width: 64px;
+        flex-shrink: 0;
+      }
+
+      .size-name {
+        font-size: 9px;
+      }
+
+      .size-value {
+        font-size: 13px;
+      }
+
+      .quiz-card {
+        padding: 24px 20px;
+      }
+
+      .quiz-question {
+        font-size: 20px;
+      }
+
+      .cta-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .modal-body {
+        padding: 24px 20px 32px;
+      }
+
+      .modal-species-name {
+        font-size: 28px;
+      }
+
+      .modal-stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    html,
+    body {
+      overflow-x: hidden;
+      max-width: 100vw;
+    }
+
+    .filter-tab,
+    .quiz-option,
+    .species-card,
+    .bento-card,
+    .cta-action {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @media (display-mode: standalone) {
+      .nav {
+        padding-top: max(18px, env(safe-area-inset-top));
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useCallback } = React;
+
+    // ─── DATA ───────────────────────────────────────────
+    const SPECIES = [
+      {
+        id: 'green', name: 'Green Turtle', scientific: 'Chelonia mydas',
+        category: 'Marine', status: 'Endangered', statusCode: 'EN',
+        image: 'images/green_turtle.png',
+        traits: ['Herbivorous', 'Up to 150 cm'],
+        funFact: 'Green turtles are named for the green colour of their fat — not their shell! Their diet of seagrass literally turns their body tissue green.',
+        habitat: 'Tropical and subtropical coastal waters, seagrass beds, and coral reefs throughout the Indo-Pacific and Atlantic oceans.',
+        description: 'The Green Turtle is the only herbivorous sea turtle species as an adult, primarily feeding on seagrasses and algae. This diet gives them a unique ecological role as "ocean lawn mowers" — maintaining the health of seagrass beds that serve as nurseries for countless marine species. At Chagar Hutang, Redang Island, SEATRU researchers have tagged and monitored hundreds of nesting females.',
+        characteristics: 'Smooth, high-domed carapace with 4 pairs of costal scutes. Single pair of prefrontal scales between the eyes. Colouration varies from olive to brown with radiating dark markings.',
+        stats: { size: '~150 cm', weight: '~200 kg', lifespan: '80+ yrs', clutch: '~115 eggs' },
+        sizeMeters: 1.5, terengganu: true,
+      },
+      {
+        id: 'hawksbill', name: 'Hawksbill Turtle', scientific: 'Eretmochelys imbricata',
+        category: 'Marine', status: 'Critically Endangered', statusCode: 'CR',
+        image: 'images/hawksbill.png',
+        traits: ['Hawk-shaped beak', 'Coral reef guardian'],
+        funFact: 'A single Hawksbill can eat over 500 kg of sponges per year — preventing sponges from suffocating coral reefs. They\'re essentially underwater gardeners!',
+        habitat: 'Tropical coral reefs, rocky areas, lagoons, mangroves, and oceanic islands throughout the Atlantic, Pacific, and Indian Oceans.',
+        description: 'The Hawksbill is easily identified by its narrow, pointed beak — shaped like a hawk\'s bill — which it uses to extract sponges from crevices in coral reefs. Their beautiful overlapping shell scutes ("tortoiseshell") made them historically prized in the illegal wildlife trade. They play a critical role in reef health by controlling sponge populations that would otherwise outcompete corals.',
+        characteristics: 'Overlapping (imbricate) scutes on the carapace with strikingly patterned amber and brown colours. Sharp, narrow beak. 4 pairs of costal scutes and 2 pairs of prefrontal scales.',
+        stats: { size: '~90 cm', weight: '~80 kg', lifespan: '50+ yrs', clutch: '~130 eggs' },
+        sizeMeters: 0.9, terengganu: true,
+      },
+      {
+        id: 'leatherback', name: 'Leatherback Turtle', scientific: 'Dermochelys coriacea',
+        category: 'Marine', status: 'Vulnerable', statusCode: 'VU',
+        image: 'images/leatherback.png',
+        traits: ['7 dorsal ridges', 'Largest sea turtle'],
+        funFact: 'Leatherbacks can dive deeper than 1,200 metres and tolerate near-freezing water. Their body generates heat through muscular activity — a trait unique among reptiles, called gigantothermy.',
+        habitat: 'Open ocean, from the tropics to subarctic waters. Nests on tropical beaches but ranges further than any other reptile.',
+        description: 'The Leatherback is the largest of all sea turtles and one of the most migratory, crossing entire ocean basins. Unlike other sea turtles, it lacks a hard, bony shell — its carapace is covered by leathery skin reinforced by tiny bone plates. In Malaysia, it was once iconic at Rantau Abang, Terengganu, where thousands nested annually in the 1960s. By the 2000s, nesting had virtually ceased. The Malaysian population is now functionally near-extinct — a conservation tragedy.',
+        characteristics: '7 distinct longitudinal ridges running along the leathery carapace. Dark grey to black skin with white or pale spots. No visible scales or scutes. Enormous size — up to 2 metres.',
+        stats: { size: '~180 cm', weight: '~500 kg', lifespan: '45+ yrs', clutch: '~80 eggs' },
+        sizeMeters: 1.8, terengganu: true, featured: true,
+      },
+      {
+        id: 'olive-ridley', name: 'Olive Ridley Turtle', scientific: 'Lepidochelys olivacea',
+        category: 'Marine', status: 'Vulnerable', statusCode: 'VU',
+        image: 'images/olive_ridley.png',
+        traits: ['Smallest marine turtle', 'Mass nester'],
+        funFact: 'Olive Ridleys are famous for "arribadas" — where up to 500,000 females nest on the same beach within days. It\'s one of nature\'s most spectacular events, though it doesn\'t occur in Malaysia.',
+        habitat: 'Tropical and warm temperate waters worldwide. Primarily in pelagic environments and coastal bays.',
+        description: 'The Olive Ridley is the smallest and most abundant of all sea turtles globally, yet in Malaysian waters, sightings are relatively rare. Named for its olive-grey carapace, this species is famous worldwide for "arribada" mass nesting. In Malaysia, they are occasionally recorded nesting on east coast beaches but in very small numbers.',
+        characteristics: 'Heart-shaped carapace, relatively flat, uniform olive-grey. 5–9 pairs of costal scutes (more than other species). Relatively small head with 2 pairs of prefrontal scales.',
+        stats: { size: '~70 cm', weight: '~45 kg', lifespan: '50+ yrs', clutch: '~110 eggs' },
+        sizeMeters: 0.7, terengganu: false,
+      },
+      {
+        id: 'southern-river', name: 'Southern River Terrapin', scientific: 'Batagur affinis',
+        category: 'Freshwater', status: 'Critically Endangered', statusCode: 'CR',
+        image: 'images/southern_river_terrapin.png',
+        traits: ['Largest Malaysian terrapin', 'Riverine nester'],
+        funFact: 'Males transform dramatically during breeding — turning jet black with brilliant white heads. This "tuxedo" display is thought to signal fitness to females.',
+        habitat: 'Tidal reaches of large rivers, estuaries, and coastal mangroves in Peninsular Malaysia.',
+        description: 'Known locally as "Tuntung Sungai", the Southern River Terrapin is one of the most endangered freshwater turtles in the world. Males develop striking black-and-white colouration during breeding season. Conservation programmes at Bukit Pinang and in Terengganu\'s rivers are vital lifelines for this species.',
+        characteristics: 'Large size, upturned snout. Males turn jet black with white head markings during breeding. Females remain olive-brown.',
+        stats: { size: '~60 cm', weight: '~20 kg', lifespan: '25+ yrs', clutch: '~20 eggs' },
+        sizeMeters: 0.6, terengganu: true,
+      },
+      {
+        id: 'painted-terrapin', name: 'Painted Terrapin', scientific: 'Batagur borneoensis',
+        category: 'Freshwater', status: 'Critically Endangered', statusCode: 'CR',
+        image: 'images/painted_terrapin.png',
+        traits: ['Colourful breeding males', 'Coastal nester'],
+        funFact: 'Female Painted Terrapins do something almost unheard-of: they nest on ocean beaches alongside sea turtles! This makes them uniquely vulnerable to coastal development.',
+        habitat: 'Estuarine rivers, mangrove-fringed waterways, and nesting beaches in Terengganu and Perak.',
+        description: 'The Painted Terrapin or "Tuntung Laut" is arguably the most beautiful of Malaysian terrapins. Breeding males develop a vivid white head with a bright red stripe between the eyes. Females uniquely nest on sandy ocean beaches alongside sea turtles.',
+        characteristics: 'Grey to olive carapace. Breeding males: white head with crimson-red stripe. Webbed feet.',
+        stats: { size: '~50 cm', weight: '~12 kg', lifespan: '20+ yrs', clutch: '~12 eggs' },
+        sizeMeters: 0.5, terengganu: true,
+      },
+      {
+        id: 'giant-softshell', name: 'Malaysian Giant Turtle', scientific: 'Orlitia borneensis',
+        category: 'Freshwater', status: 'Critically Endangered', statusCode: 'CR',
+        image: 'images/giant_softshell.png',
+        traits: ['Largest freshwater turtle', 'Borneo endemic'],
+        funFact: 'At 80 cm, this is the largest freshwater turtle in Southeast Asia — yet so secretive that scientists still know remarkably little about its wild behaviour.',
+        habitat: 'Large rivers, lakes, and swamps in Borneo (Sarawak and Sabah).',
+        description: 'The Malaysian Giant Turtle is the largest freshwater turtle in Southeast Asia. Despite its size — carapace up to 80 cm — it is secretive and rarely encountered. Overharvesting and habitat loss have pushed it to the brink.',
+        characteristics: 'Very large, dark brown to black carapace. Small head for body size. Powerful webbed limbs.',
+        stats: { size: '~80 cm', weight: '~50 kg', lifespan: '30+ yrs', clutch: '~10 eggs' },
+        sizeMeters: 0.8, terengganu: false,
+      },
+      {
+        id: 'spiny-turtle', name: 'Spiny Turtle', scientific: 'Heosemys spinosa',
+        category: 'Freshwater', status: 'Endangered', statusCode: 'EN',
+        image: 'images/spiny_turtle.png',
+        traits: ['Spiky marginals', 'Forest stream dweller'],
+        funFact: 'Baby Spiny Turtles look like tiny medieval shields — their shell edges have sharp, spiky points that flatten as they grow older.',
+        habitat: 'Lowland and hill rainforest streams in Peninsular Malaysia, Borneo, and Sumatra.',
+        description: 'Named for the pointed, spiny projections on young individuals\' marginal scutes. This cryptic forest turtle inhabits cool, clear streams in primary rainforest and is threatened by deforestation and the pet trade.',
+        characteristics: 'Brown carapace with serrated, spiny edges (juveniles). Radiating light streaks. Dark head with reddish/yellowish spots behind eyes.',
+        stats: { size: '~23 cm', weight: '~2 kg', lifespan: '20+ yrs', clutch: '~3 eggs' },
+        sizeMeters: 0.23, terengganu: true,
+      },
+      {
+        id: 'malayan-flat', name: 'Malayan Flat-shelled Turtle', scientific: 'Notochelys platynota',
+        category: 'Freshwater', status: 'Vulnerable', statusCode: 'VU',
+        image: 'images/malayan_flat_shelled_turtle.png',
+        traits: ['Flattened shell', 'Leaf litter specialist'],
+        funFact: 'This turtle has a secret: it has 6 vertebral scutes instead of the usual 5 — a unique oddity that makes it instantly identifiable by herpetologists.',
+        habitat: 'Shallow, slow-moving forest streams and swampy areas in lowland rainforests.',
+        description: 'This distinctively flat-shelled turtle is endemic to Southeast Asia. Its flat carapace lets it wedge under submerged logs and rocks. Largely terrestrial, foraging in leaf litter near streams.',
+        characteristics: 'Unusually flattened carapace, olive-brown with dark rays. Small head, slightly hooked upper jaw. Extra (6th) vertebral scute.',
+        stats: { size: '~22 cm', weight: '~1.5 kg', lifespan: '15+ yrs', clutch: '~4 eggs' },
+        sizeMeters: 0.22, terengganu: true,
+      },
+      {
+        id: 'asian-giant', name: 'Asian Giant Tortoise', scientific: 'Manouria emys',
+        category: 'Tortoise', status: 'Critically Endangered', statusCode: 'CR',
+        image: 'images/asian_giant_tortoise.png',
+        traits: ['Largest in Asia', 'Mound-nesting'],
+        funFact: 'This is the only tortoise in the world that builds a nest mound AND actively guards it! The mother piles up leaf litter, lays eggs inside, then defends the mound from predators.',
+        habitat: 'Tropical evergreen and moist forests in hilly terrain across Peninsular Malaysia, Borneo, and mainland Southeast Asia.',
+        description: 'The largest tortoise in continental Asia. Unique among tortoises for its mound-nesting and nest-guarding behaviour. Hunted for food and traditional medicine across its range.',
+        characteristics: 'Large, dark brown to black carapace. Elephant-like legs. Large head. Pronounced nuchal scute.',
+        stats: { size: '~60 cm', weight: '~37 kg', lifespan: '60+ yrs', clutch: '~50 eggs' },
+        sizeMeters: 0.6, terengganu: false,
+      },
+      {
+        id: 'elongated', name: 'Elongated Tortoise', scientific: 'Indotestudo elongata',
+        category: 'Tortoise', status: 'Critically Endangered', statusCode: 'CR',
+        image: 'images/elongated_tortoise.png',
+        traits: ['Yellowish carapace', 'Forest floor dweller'],
+        funFact: 'During breeding season, males develop bright pink noses and eye-rings — like they\'re blushing! Scientists believe this signals breeding readiness.',
+        habitat: 'Dry and moist deciduous forests, bamboo groves, and secondary growth.',
+        description: 'Named for its elongated carapace. Yellowish to olive shell with dark blotches. Males develop pink colouration around nostrils and eyes during breeding. Heavily collected for food and pet trade.',
+        characteristics: 'Elongated, narrow carapace, yellowish-brown with dark blotches. Pinkish-white skin. Males develop breeding colouration.',
+        stats: { size: '~30 cm', weight: '~3.5 kg', lifespan: '40+ yrs', clutch: '~6 eggs' },
+        sizeMeters: 0.3, terengganu: false,
+      },
+      {
+        id: 'red-eared', name: 'Red-eared Slider', scientific: 'Trachemys scripta elegans',
+        category: 'Invasive', status: 'Least Concern', statusCode: 'LC',
+        image: 'images/red_eared_slider.png',
+        traits: ['Invasive species', 'Red ear patches'],
+        funFact: 'Listed among the world\'s 100 worst invasive species. In Malaysia, they\'ve been found in nearly every state — outcompeting native turtles for food and basking spots.',
+        habitat: 'Ponds, lakes, slow-moving rivers, and man-made water bodies. Now established across Peninsular Malaysia.',
+        description: 'Originally from North America, the Red-eared Slider is one of the world\'s most invasive species. Released by irresponsible pet owners, it now thrives in Malaysian waterways competing with native turtles. It carries Salmonella and diseases threatening native species.',
+        characteristics: 'Green shell with yellow stripes, distinctive red/orange patches behind each eye. Juveniles bright green, adults darken.',
+        stats: { size: '~28 cm', weight: '~3 kg', lifespan: '30+ yrs', clutch: '~15 eggs' },
+        sizeMeters: 0.28, terengganu: true, invasive: true,
+      },
+    ];
+
+    const CATEGORIES = [
+      { id: 'all', label: 'All Species', emoji: '🌊', count: SPECIES.length },
+      { id: 'Marine', label: 'Marine', emoji: '🐢', count: 4 },
+      { id: 'Freshwater', label: 'Freshwater', emoji: '🏞️', count: 5 },
+      { id: 'Tortoise', label: 'Tortoises', emoji: '🐾', count: 2 },
+      { id: 'Invasive', label: 'Invasive', emoji: '⚠️', count: 1 },
+    ];
+
+    const HERO_SLIDES = SPECIES.filter(s => s.category === 'Marine');
+
+    const STATUS_COLORS = { CR:'status-cr', EN:'status-en', VU:'status-vu', LC:'status-lc', NE:'status-ne' };
+
+    const QUIZ_DATA = [
+      {
+        q: 'Which sea turtle is the largest species in the world?',
+        options: ['Green Turtle', 'Hawksbill Turtle', 'Leatherback Turtle', 'Olive Ridley Turtle'],
+        answer: 2,
+        explain: 'The Leatherback can reach up to 2 metres in length and weigh over 500 kg — making it the largest turtle and one of the heaviest reptiles alive.'
+      },
+      {
+        q: 'What makes the Hawksbill ecologically vital for coral reefs?',
+        options: ['They clean parasites from fish', 'They eat sponges that compete with corals', 'They stir up nutrients from the seabed', 'They guide other species to food'],
+        answer: 1,
+        explain: 'Hawksbills eat over 500 kg of sponges per year. Without them, sponges would overgrow and suffocate coral, collapsing entire reef ecosystems.'
+      },
+      {
+        q: 'How many of Malaysia\'s 24 turtle species are found in Terengganu?',
+        options: ['8 species', '12 species', '17 species', '22 species'],
+        answer: 2,
+        explain: 'An extraordinary 17 of 24 species — about 70% of Malaysia\'s chelonian diversity reside in the single state of Terengganu.'
+      },
+      {
+        q: 'What unique feature does the Leatherback have instead of a hard shell?',
+        options: ['A cartilage plate', 'Leathery skin with tiny bone plates', 'Thick scales like a crocodile', 'A flexible rubber-like covering'],
+        answer: 1,
+        explain: 'The Leatherback\'s carapace is covered by thick leathery skin reinforced by thousands of tiny bone plates called osteoderms — unlike any other sea turtle.'
+      },
+      {
+        q: 'Why is the Red-eared Slider a threat to Malaysia\'s native turtles?',
+        options: ['It poisons waterways', 'It outcompetes natives for food and carries diseases', 'It eats native turtle eggs', 'It blocks river passages'],
+        answer: 1,
+        explain: 'Red-eared Sliders compete aggressively for food and basking sites, carry Salmonella and other pathogens, and reproduce faster than most native species.'
+      },
+    ];
+
+    const TIMELINE_DATA = [
+      { year: '1960s', text: 'Rantau Abang, Terengganu witnesses thousands of Leatherback turtles nesting annually one of the world\'s largest Leatherback rookeries.' },
+      { year: '1984', text: 'SEATRU (Sea Turtle Research Unit) is established at Universiti Malaysia Terengganu, beginning decades of pioneering research and conservation.' },
+      { year: '1990s', text: 'Leatherback nesting numbers plummet by over 99%. Egg collection, fishing bycatch, and coastal development devastate the population.' },
+      { year: '2005', text: 'Chagar Hutang Turtle Sanctuary on Redang Island is fully protected becoming a model for marine turtle conservation in Southeast Asia.' },
+      { year: '2010s', text: 'River terrapin headstarting programmes expand in Terengganu. Painted Terrapin and Southern River Terrapin conservation intensifies.' },
+      { year: 'Today', text: 'Green turtles at Chagar Hutang show encouraging recovery. However, Leatherbacks remain functionally extinct in Malaysia, and freshwater species face escalating habitat loss.' },
+    ];
+
+    // ─── Hooks ──────────────────────────────────────────
+    function useInView(threshold = 0.12) {
+      const ref = useRef(null);
+      const [visible, setVisible] = useState(false);
+      useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        const obs = new IntersectionObserver(
+          ([e]) => { if (e.isIntersecting) { setVisible(true); obs.disconnect(); } },
+          { threshold }
+        );
+        obs.observe(el);
+        return () => obs.disconnect();
+      }, [threshold]);
+      return [ref, visible];
+    }
+
+    function useCountUp(target, duration = 2000, start = false) {
+      const [val, setVal] = useState(0);
+      useEffect(() => {
+        if (!start) return;
+        let startTime = null;
+        const step = (ts) => {
+          if (!startTime) startTime = ts;
+          const progress = Math.min((ts - startTime) / duration, 1);
+          setVal(Math.floor(progress * target));
+          if (progress < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }, [start, target, duration]);
+      return val;
+    }
+
+    // ─── Components ─────────────────────────────────────
+    function AnimatedSection({ children, className = '', delay = 0 }) {
+      const [ref, visible] = useInView(0.08);
+      return (
+        <div ref={ref} className={`animate-in ${visible ? 'visible' : ''} ${className}`} style={{ transitionDelay: `${delay}s` }}>
+          {children}
+        </div>
+      );
+    }
+
+    // Reading Progress
+    function ReadingProgress() {
+      const [width, setWidth] = useState(0);
+      useEffect(() => {
+        const handler = () => {
+          const scrollTop = window.scrollY;
+          const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+          setWidth(docHeight > 0 ? (scrollTop / docHeight) * 100 : 0);
+        };
+        window.addEventListener('scroll', handler, { passive: true });
+        return () => window.removeEventListener('scroll', handler);
+      }, []);
+      return <div className="reading-progress" style={{ width: `${width}%` }} />;
+    }
+
+    // Nav
+    function Nav() {
+      const [scrolled, setScrolled] = useState(false);
+      useEffect(() => {
+        const h = () => setScrolled(window.scrollY > 60);
+        window.addEventListener('scroll', h, { passive: true });
+        return () => window.removeEventListener('scroll', h);
+      }, []);
+      return (
+        <nav className={`nav ${scrolled ? 'scrolled' : ''}`}>
+          <a href="#" className="nav-logo"><span className="nav-logo-icon"></span> Penyu</a>
+          <ul className="nav-links">
+            <li><a href="#species">Species</a></li>
+            <li><a href="#terengganu">Terengganu</a></li>
+            <li><a href="#timeline">Timeline</a></li>
+            <li><a href="#quiz">Quiz</a></li>
+          </ul>
+        </nav>
+      );
+    }
+
+    // Hero
+    function Hero() {
+      const [current, setCurrent] = useState(0);
+      const [key, setKey] = useState(0);
+      const timerRef = useRef(null);
+
+      const startTimer = useCallback(() => {
+        clearInterval(timerRef.current);
+        timerRef.current = setInterval(() => {
+          setCurrent(c => (c + 1) % HERO_SLIDES.length);
+          setKey(k => k + 1);
+        }, 5000);
+      }, []);
+
+      useEffect(() => { startTimer(); return () => clearInterval(timerRef.current); }, [startTimer]);
+
+      const goTo = (i) => { setCurrent(i); setKey(k => k + 1); startTimer(); };
+      const slide = HERO_SLIDES[current];
+
+      return (
+        <section className="hero">
+          <div className="hero-ocean-bg">
+            <div className="hero-gradient" />
+            <svg className="hero-wave hero-wave-1" viewBox="0 0 1440 120" preserveAspectRatio="none">
+              <path d="M0,60 C360,120 720,0 1080,60 C1260,90 1380,30 1440,60 L1440,120 L0,120 Z" fill="white"/>
+            </svg>
+            <svg className="hero-wave hero-wave-2" viewBox="0 0 1440 120" preserveAspectRatio="none">
+              <path d="M0,80 C240,20 480,100 720,60 C960,20 1200,100 1440,60 L1440,120 L0,120 Z" fill="white"/>
+            </svg>
+          </div>
+          <div className="hero-particles">
+            {[...Array(6)].map((_, i) => (
+              <div key={i} className="hero-particle" style={{
+                left: `${15 + i * 15}%`, top: `${20 + (i % 3) * 25}%`,
+                animationDelay: `${i * 0.8}s`, animationDuration: `${5 + i}s`,
+              }} />
+            ))}
+          </div>
+
+          <div className="hero-carousel">
+            {HERO_SLIDES.map((s, i) => (
+              <div key={s.id} className={`hero-slide ${i === current ? 'active' : ''}`}>
+                {s.image && <img src={s.image} alt={s.name} loading="eager" />}
+              </div>
+            ))}
+          </div>
+
+          <div className="hero-content">
+            <div className="hero-eyebrow">Interactive Encyclopedia</div>
+            <div className="hero-species-label">{slide.scientific}</div>
+            <h1 className="hero-title">The <em>Turtles</em><br/>of Malaysia</h1>
+            <p className="hero-subtitle">
+              24 species. From ancient ocean voyagers to forest floor guardians. Discover their stories, test your knowledge, and learn how to protect them.
+            </p>
+            <div className="hero-indicators">
+              {HERO_SLIDES.map((_, i) => (
+                <button key={`${i}-${key}`} className={`hero-indicator ${i === current ? 'active' : ''}`} onClick={() => goTo(i)}>
+                  <div className="hero-indicator-fill" />
+                </button>
+              ))}
+            </div>
+            <div className="hero-fun-fact" key={slide.id}>
+              <strong>💡 Did you know?</strong> {slide.funFact}
+            </div>
+          </div>
+
+          <div className="hero-scroll-hint">
+            <span>Scroll to explore</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M8 3v10M4 9l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </div>
+        </section>
+      );
+    }
+
+    // Stats Banner with count-up
+    function StatsBanner() {
+      const [ref, visible] = useInView(0.3);
+      const species = useCountUp(24, 1800, visible);
+      const terengganu = useCountUp(17, 1600, visible);
+      const cr = useCountUp(SPECIES.filter(s => s.statusCode === 'CR').length, 1400, visible);
+      const marine = useCountUp(4, 1000, visible);
+      return (
+        <div className="stats-banner" ref={ref}>
+          <div className="stats-banner-inner">
+            <div className="stat-item"><span className="stat-emoji">🐢</span><div className="stat-number">{species}</div><div className="stat-label">Total Species</div></div>
+            <div className="stat-item"><span className="stat-emoji">📍</span><div className="stat-number">{terengganu}</div><div className="stat-label">In Terengganu</div></div>
+            <div className="stat-item"><span className="stat-emoji">🔴</span><div className="stat-number">{cr}</div><div className="stat-label">Critically Endangered</div></div>
+            <div className="stat-item"><span className="stat-emoji">🌊</span><div className="stat-number">{marine}</div><div className="stat-label">Marine Species</div></div>
+          </div>
+        </div>
+      );
+    }
+
+    // Terengganu
+    function TerengganuSection() {
+      return (
+        <section id="terengganu" className="section-full hotspot-section">
+          <div style={{maxWidth:'1400px', margin:'0 auto'}}>
+            <AnimatedSection>
+              <div className="section-label" style={{color:'var(--teal-bright)'}}><span className="section-label-dot" style={{background:'var(--teal-bright)'}} /> The Hotspot</div>
+              <h2 className="section-title" style={{color:'white'}}>Terengganu Malaysia's<br/>Turtle Heartland</h2>
+              <p className="section-desc" style={{color:'rgba(255,255,255,0.45)'}}>
+                A single state on the east coast shelters more turtle diversity than many entire countries.
+              </p>
+            </AnimatedSection>
+            <div className="hotspot-grid">
+              <AnimatedSection delay={0.1}>
+                <div style={{marginBottom:'28px'}}>
+                  <div className="hotspot-number">17</div>
+                  <div className="hotspot-label">of 24 species found in Terengganu</div>
+                </div>
+                <p className="hotspot-detail">
+                  From the critically endangered Southern River Terrapin nesting along the Kemaman and Dungun rivers, to the iconic Green Turtles of Chagar Hutang, Redang Island — Terengganu harbours an extraordinary concentration of chelonian biodiversity.
+                </p>
+                <div className="seatru-callout">
+                  <div className="seatru-callout-icon">🎓</div>
+                  <div className="seatru-callout-text">
+                    <strong>SEATRU</strong> (Sea Turtle Research Unit) at Universiti Malaysia Terengganu has been at the forefront of turtle research and conservation since 1984 — protecting nesting beaches, running headstarting programmes, and training the next generation of conservationists.
+                  </div>
+                </div>
+              </AnimatedSection>
+              <AnimatedSection delay={0.2}>
+                <div className="hotspot-bento">
+                  <div className="bento-card"><div className="bento-card-emoji">🌊</div><div className="bento-card-number">4</div><div className="bento-card-title">Marine Species</div><div className="bento-card-desc">All 4 of Malaysia's marine turtles nest on Terengganu beaches</div></div>
+                  <div className="bento-card"><div className="bento-card-emoji">🏞️</div><div className="bento-card-number">6</div><div className="bento-card-title">Freshwater Species</div><div className="bento-card-desc">Rivers & wetlands teeming with terrapins</div></div>
+                  <div className="bento-card span-2"><div className="bento-card-emoji">🌏</div><div className="bento-card-number">70%</div><div className="bento-card-title">Of Malaysia's chelonian diversity in one state</div><div className="bento-card-desc">Making Terengganu the single most critical conservation landscape for turtles in the country — and one of the most important in all of Southeast Asia.</div></div>
+                </div>
+              </AnimatedSection>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    // Species Card
+    function SpeciesCard({ species, index, onOpen }) {
+      const [ref, visible] = useInView(0.06);
+      return (
+        <div ref={ref} className={`species-card animate-in ${visible ? 'visible' : ''}`}
+          style={{ transitionDelay: `${(index % 6) * 0.07}s` }}
+          onClick={() => onOpen(species)}>
+          <div className="species-card-image">
+            {species.image
+              ? <img src={species.image} alt={species.name} loading="lazy" />
+              : <div className="species-card-image-placeholder">🐢</div>
+            }
+            <span className={`species-card-image-badge ${STATUS_COLORS[species.statusCode]}`}>{species.status}</span>
+          </div>
+          <div className="species-card-body">
+            <div className="species-card-category">{species.category}</div>
+            <h3 className="species-card-name">{species.name}</h3>
+            <p className="species-card-scientific">{species.scientific}</p>
+            <div className="species-card-traits">
+              {species.traits.map((t, i) => <span key={i} className="trait-badge trait-tag">{t}</span>)}
+            </div>
+            {species.funFact && (
+              <div className="species-card-funfact">
+                <strong>💡 Fun fact:</strong> {species.funFact.split('.')[0]}.
+              </div>
+            )}
+            <div className="species-card-expand">
+              Learn more
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M6 4l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Species Modal
+    function SpeciesModal({ species, onClose }) {
+      useEffect(() => {
+        document.body.style.overflow = 'hidden';
+        const h = (e) => { if (e.key === 'Escape') onClose(); };
+        window.addEventListener('keydown', h);
+        return () => { document.body.style.overflow = ''; window.removeEventListener('keydown', h); };
+      }, [onClose]);
+      if (!species) return null;
+
+      return (
+        <div className="modal-overlay" onClick={onClose}>
+          <div className="modal-content" onClick={e => e.stopPropagation()}>
+            <button className="modal-close" onClick={onClose}>✕</button>
+            <div className="modal-image">
+              {species.image ? <img src={species.image} alt={species.name} /> : <div style={{fontSize:'72px',opacity:0.2}}>🐢</div>}
+            </div>
+            <div className="modal-body">
+              <h2 className="modal-species-name">{species.name}</h2>
+              <p className="modal-scientific">{species.scientific}</p>
+              <div className="modal-badges">
+                <span className={`modal-badge ${STATUS_COLORS[species.statusCode]}`}>IUCN: {species.status}</span>
+                <span className="modal-badge trait-tag">{species.category}</span>
+                {species.terengganu && <span className="modal-badge" style={{background:'#DBEAFE',color:'#2563EB'}}>📍 Terengganu</span>}
+                {species.invasive && <span className="modal-badge status-cr">⚠ Invasive</span>}
+              </div>
+              {species.funFact && (
+                <div className="modal-funfact-banner">
+                  <div className="modal-funfact-banner-icon">💡</div>
+                  <div className="modal-funfact-banner-text"><strong>Did you know?</strong> {species.funFact}</div>
+                </div>
+              )}
+              {species.stats && (
+                <div className="modal-stats">
+                  {Object.entries(species.stats).map(([key, val]) => (
+                    <div key={key} className="modal-stat">
+                      <div className="modal-stat-value">{val}</div>
+                      <div className="modal-stat-label">{key}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div className="modal-section"><div className="modal-section-title">About</div><p className="modal-section-text">{species.description}</p></div>
+              {species.characteristics && <div className="modal-section"><div className="modal-section-title">Identification</div><p className="modal-section-text">{species.characteristics}</p></div>}
+              <div className="modal-section"><div className="modal-section-title">Habitat</div><p className="modal-section-text">{species.habitat}</p></div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Species Section
+    function SpeciesSection() {
+      const [filter, setFilter] = useState('all');
+      const [selected, setSelected] = useState(null);
+      const filtered = filter === 'all' ? SPECIES : SPECIES.filter(s => s.category === filter);
+
+      return (
+        <section id="species" className="section">
+          <AnimatedSection>
+            <div className="section-label"><span className="section-label-dot"/> Species Directory</div>
+            <h2 className="section-title">Discover Every Species</h2>
+            <p className="section-desc" style={{marginBottom:'36px'}}>
+              Tap any card to dive deeper each species has unique traits, fun facts, and conservation data waiting for you.
+            </p>
+          </AnimatedSection>
+          <AnimatedSection delay={0.08}>
+            <div className="filter-tabs">
+              {CATEGORIES.map(cat => (
+                <button key={cat.id} className={`filter-tab ${filter === cat.id ? 'active' : ''}`} onClick={() => setFilter(cat.id)}>
+                  <span className="tab-emoji">{cat.emoji}</span> {cat.label}
+                  <span className="tab-count">{cat.count}</span>
+                </button>
+              ))}
+            </div>
+          </AnimatedSection>
+          <div className="species-grid">
+            {filtered.map((sp, i) => <SpeciesCard key={sp.id} species={sp} index={i} onOpen={setSelected} />)}
+          </div>
+          {(filter === 'all' || filter === 'Invasive') && (
+            <AnimatedSection delay={0.1}>
+              <div className="invasive-warning">
+                <div className="invasive-warning-icon">⚠️</div>
+                <h3>The Invasive Threat: Pet Trade</h3>
+                <p>The Red-eared Slider is one of the world's 100 worst invasive species. Thousands enter Malaysia as pets annually and, when released, outcompete natives for food, basking sites, and nesting areas. They carry Salmonella and other diseases. <strong>Never release pet turtles into natural waters.</strong></p>
+              </div>
+            </AnimatedSection>
+          )}
+          {selected && <SpeciesModal species={selected} onClose={() => setSelected(null)} />}
+        </section>
+      );
+    }
+
+    // Size Comparison
+    function SizeComparison() {
+      const marine = SPECIES.filter(s => s.category === 'Marine').sort((a, b) => b.sizeMeters - a.sizeMeters);
+      const maxSize = 1.8;
+      const maxVisualHeight = 220; // px for the tallest item
+      const STATUS_DOT_COLORS = { CR:'#DC2626', EN:'#F97316', VU:'#D97706', LC:'#059669' };
+
+      const getHeight = (m) => Math.max(36, (m / maxSize) * maxVisualHeight);
+      const getWidth = (m, isHuman) => {
+        if (isHuman) return Math.max(40, (m / maxSize) * 70);
+        return Math.max(50, (m / maxSize) * 160);
+      };
+
+      return (
+        <section className="section-full size-section">
+          <div style={{maxWidth:'1400px', margin:'0 auto', position:'relative', zIndex:1}}>
+            <AnimatedSection>
+              <div className="section-label" style={{color:'var(--teal-bright)'}}><span className="section-label-dot" style={{background:'var(--teal-bright)'}}/> Scale</div>
+              <h2 className="section-title" style={{color:'white'}}>How Big Are They?</h2>
+              <p className="section-desc" style={{color:'rgba(255,255,255,0.45)'}}>Marine turtle sizes compared to an average adult human. The Leatherback is longer than most people are tall.</p>
+            </AnimatedSection>
+            <AnimatedSection delay={0.12}>
+              <div className="size-comparison">
+                {/* Human reference */}
+                <div className="size-item">
+                  <div className="size-visual" style={{height: `${getHeight(1.7)}px`, width: `${getWidth(1.7, true)}px`}}>
+                    <img
+                      src="images/human.png"
+                      alt="Human silhouette"
+                      className="size-human-img"
+                      style={{height:'100%', width:'auto'}}
+                    />
+                    <div className="size-height-line" />
+                  </div>
+                  <div className="size-info">
+                    <div className="size-name">Human</div>
+                    <div className="size-value">1.7 m</div>
+                  </div>
+                </div>
+
+                {/* Turtles */}
+                {marine.map((sp, i) => (
+                  <div key={sp.id} className="size-item" style={{animationDelay: `${i * 0.1}s`}}>
+                    <div className="size-visual" style={{
+                      height: `${getHeight(sp.sizeMeters)}px`,
+                      width: `${getWidth(sp.sizeMeters, false)}px`,
+                    }}>
+                      {sp.image
+                        ? <img src={sp.image} alt={sp.name} style={{width:'100%', height:'auto', maxHeight:'100%'}} />
+                        : <div style={{fontSize:'40px',opacity:0.3}}>🐢</div>
+                      }
+                      <div className="size-height-line" />
+                    </div>
+                    <div className="size-info">
+                      <div className="size-name">
+                        <span className="size-status-dot" style={{background: STATUS_DOT_COLORS[sp.statusCode] || '#64748B'}} />
+                        {sp.name.replace(' Turtle', '')}
+                      </div>
+                      <div className="size-value">{sp.sizeMeters} m</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div className="size-ruler" />
+            </AnimatedSection>
+          </div>
+        </section>
+      );
+    }
+
+    // Conservation
+    function ConservationSection() {
+      const statusSummary = [
+        { code:'CR', label:'Critically Endangered', color:'#DC2626', count: SPECIES.filter(s => s.statusCode==='CR').length },
+        { code:'EN', label:'Endangered', color:'#F97316', count: SPECIES.filter(s => s.statusCode==='EN').length },
+        { code:'VU', label:'Vulnerable', color:'#D97706', count: SPECIES.filter(s => s.statusCode==='VU').length },
+        { code:'LC', label:'Least Concern', color:'#059669', count: SPECIES.filter(s => s.statusCode==='LC').length },
+      ];
+      return (
+        <section id="conservation" className="section-full conservation-section">
+          <div style={{maxWidth:'1400px', margin:'0 auto'}}>
+            <AnimatedSection>
+              <div className="section-label"><span className="section-label-dot"/> Conservation</div>
+              <h2 className="section-title">Status at a Glance</h2>
+              <p className="section-desc">Most of Malaysia's chelonians face serious extinction risk.</p>
+            </AnimatedSection>
+            <AnimatedSection delay={0.1}>
+              <div className="iucn-legend">
+                {statusSummary.map(s => (
+                  <div key={s.code} className="iucn-item"><div className="iucn-dot" style={{background:s.color}} /><span>{s.label}</span><span style={{fontWeight:700,marginLeft:4}}>{s.count}</span></div>
+                ))}
+              </div>
+            </AnimatedSection>
+            <AnimatedSection delay={0.15}>
+              <div className="status-bar">
+                {statusSummary.map(s => (
+                  <div key={s.code} className="status-bar-segment" style={{ flex: s.count, background: s.color, minWidth: s.count > 0 ? '36px' : 0 }}>
+                    {s.count > 0 && s.count}
+                  </div>
+                ))}
+              </div>
+              <p style={{fontSize:'14px', color:'var(--slate)', textAlign:'center'}}>
+                {statusSummary[0].count} of {SPECIES.length} species are Critically Endangered — the highest threat level before extinction in the wild.
+              </p>
+            </AnimatedSection>
+          </div>
+        </section>
+      );
+    }
+
+    // Timeline
+    function TimelineSection() {
+      return (
+        <section id="timeline" className="section-full timeline-section">
+          <div style={{maxWidth:'1400px', margin:'0 auto', position:'relative', zIndex:1}}>
+            <AnimatedSection>
+              <div className="section-label" style={{color:'var(--teal-bright)'}}><span className="section-label-dot" style={{background:'var(--teal-bright)'}}/> History</div>
+              <h2 className="section-title" style={{color:'white'}}>A Conservation Timeline</h2>
+              <p className="section-desc" style={{color:'rgba(255,255,255,0.45)'}}>Key moments in Malaysia's turtle conservation journey — from abundance to crisis to hope.</p>
+            </AnimatedSection>
+            <div className="timeline">
+              {TIMELINE_DATA.map((item, i) => (
+                <AnimatedSection key={i} delay={0.08 * i}>
+                  <div className="timeline-item">
+                    <div className="timeline-dot" />
+                    <div className="timeline-content">
+                      <div className="timeline-year">{item.year}</div>
+                      <div className="timeline-text">{item.text}</div>
+                    </div>
+                  </div>
+                </AnimatedSection>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    // Quiz
+    function QuizSection() {
+      const [qi, setQi] = useState(0);
+      const [selected, setSelected] = useState(null);
+      const [score, setScore] = useState(0);
+      const [done, setDone] = useState(false);
+
+      const handleAnswer = (i) => {
+        if (selected !== null) return;
+        setSelected(i);
+        if (i === QUIZ_DATA[qi].answer) setScore(s => s + 1);
+      };
+
+      const next = () => {
+        if (qi + 1 >= QUIZ_DATA.length) { setDone(true); return; }
+        setQi(q => q + 1);
+        setSelected(null);
+      };
+
+      const restart = () => { setQi(0); setSelected(null); setScore(0); setDone(false); };
+
+      const q = QUIZ_DATA[qi];
+      const resultEmoji = score === 5 ? '🏆' : score >= 3 ? '🌟' : '🐢';
+      const resultMsg = score === 5 ? 'Perfect! You\'re a turtle expert!' : score >= 3 ? 'Great job! You know your turtles well.' : 'Keep learning — the turtles need you!';
+
+      return (
+        <section id="quiz" className="section-full quiz-section">
+          <div style={{maxWidth:'1400px', margin:'0 auto'}}>
+            <AnimatedSection>
+              <div className="section-label"><span className="section-label-dot"/> Test Yourself</div>
+              <h2 className="section-title">Turtle Knowledge Quiz</h2>
+              <p className="section-desc">5 questions. How well do you know Malaysia's turtles?</p>
+            </AnimatedSection>
+            <AnimatedSection delay={0.1}>
+              <div className="quiz-card">
+                {!done ? (
+                  <>
+                    <div className="quiz-progress">
+                      {QUIZ_DATA.map((_, i) => (
+                        <div key={i} className={`quiz-progress-dot ${i < qi ? 'done' : i === qi ? 'current' : ''}`} />
+                      ))}
+                    </div>
+                    <div className="quiz-question-number">Question {qi + 1} of {QUIZ_DATA.length}</div>
+                    <div className="quiz-question">{q.q}</div>
+                    <div className="quiz-options">
+                      {q.options.map((opt, i) => {
+                        let cls = 'quiz-option';
+                        if (selected !== null) {
+                          if (i === q.answer) cls += ' correct';
+                          else if (i === selected) cls += ' wrong';
+                          else cls += ' disabled';
+                        }
+                        return <button key={i} className={cls} onClick={() => handleAnswer(i)}>{opt}</button>;
+                      })}
+                    </div>
+                    {selected !== null && (
+                      <>
+                        <div className="quiz-explanation">
+                          {selected === q.answer ? '✅ Correct! ' : '❌ Not quite. '}
+                          {q.explain}
+                        </div>
+                        <button className="quiz-next-btn" onClick={next}>
+                          {qi + 1 < QUIZ_DATA.length ? 'Next Question →' : 'See Results'}
+                        </button>
+                      </>
+                    )}
+                  </>
+                ) : (
+                  <div className="quiz-result">
+                    <div className="quiz-result-emoji">{resultEmoji}</div>
+                    <div className="quiz-result-label">Your Score</div>
+                    <div className="quiz-result-score">{score}/{QUIZ_DATA.length}</div>
+                    <div className="quiz-result-msg">{resultMsg}</div>
+                    <button className="quiz-next-btn" onClick={restart}>Try Again</button>
+                  </div>
+                )}
+              </div>
+            </AnimatedSection>
+          </div>
+        </section>
+      );
+    }
+
+    // Comparison Table
+    function ComparisonSection() {
+      const freshwater = SPECIES.filter(s => s.category === 'Freshwater');
+      return (
+        <section id="compare" className="section">
+          <AnimatedSection>
+            <div className="section-label"><span className="section-label-dot"/> Comparison</div>
+            <h2 className="section-title">Freshwater Terrapins</h2>
+            <p className="section-desc">Malaysia's freshwater turtles are among the most threatened chelonian groups in Southeast Asia.</p>
+          </AnimatedSection>
+          <AnimatedSection delay={0.1}>
+            <div className="comparison-table-wrapper">
+              <table className="comparison-table">
+                <thead><tr><th>Common Name</th><th>Scientific Name</th><th>IUCN Status</th><th>Habitat</th><th>Size</th></tr></thead>
+                <tbody>
+                  {freshwater.map(sp => (
+                    <tr key={sp.id}>
+                      <td><span className="table-species-name">{sp.name}</span></td>
+                      <td><span className="table-scientific">{sp.scientific}</span></td>
+                      <td><span className={`trait-badge ${STATUS_COLORS[sp.statusCode]}`} style={{whiteSpace:'nowrap'}}>{sp.status}</span></td>
+                      <td style={{maxWidth:'220px', fontSize:'12px', color:'var(--text-muted)', lineHeight:'1.5'}}>{sp.habitat.split('.')[0]}.</td>
+                      <td style={{whiteSpace:'nowrap', fontWeight:600}}>{sp.stats?.size || '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </AnimatedSection>
+        </section>
+      );
+    }
+
+    // How You Can Help CTA
+    function CTASection() {
+      return (
+        <section className="section-full cta-section">
+          <div className="cta-content">
+            <AnimatedSection>
+              <div className="cta-emoji">🌊</div>
+              <h2 className="section-title" style={{color:'white', textAlign:'center'}}>How You Can Help</h2>
+              <p className="section-desc" style={{color:'rgba(255,255,255,0.5)', margin:'0 auto', textAlign:'center'}}>
+                Every action counts. Here are concrete ways you can contribute to turtle conservation in Malaysia.
+              </p>
+            </AnimatedSection>
+            <AnimatedSection delay={0.1}>
+              <div className="cta-actions">
+                <div className="cta-action"><div className="cta-action-emoji">🚫</div><div className="cta-action-title">Never buy turtle products</div><div className="cta-action-desc">Tortoiseshell jewellery, turtle eggs, and turtle meat are illegal in Malaysia. Report sellers to PERHILITAN.</div></div>
+                <div className="cta-action"><div className="cta-action-emoji">🐢</div><div className="cta-action-title">Don't release pet turtles</div><div className="cta-action-desc">Red-eared Sliders devastate native ecosystems. Contact wildlife authorities for rehoming instead.</div></div>
+                <div className="cta-action"><div className="cta-action-emoji">📢</div><div className="cta-action-title">Spread awareness</div><div className="cta-action-desc">Share this resource. Teach children about turtles. Support conservation through education and advocacy.</div></div>
+              </div>
+            </AnimatedSection>
+          </div>
+        </section>
+      );
+    }
+
+    // Footer
+    function Footer() {
+      return (
+        <footer className="footer">
+          <div className="footer-top">
+            <div>
+              <div className="footer-brand">Penyu</div>
+              <p className="footer-tagline">A digital encyclopedia dedicated to conservation and awareness of Malaysia's 24 turtle species.</p>
+            </div>
+            <div style={{display:'flex', gap:'40px'}}>
+              <div>
+                <div className="footer-col-title">Explore</div>
+                <a href="#species" className="footer-link">Species</a>
+                <a href="#terengganu" className="footer-link">Terengganu</a>
+                <a href="#conservation" className="footer-link">Conservation</a>
+                <a href="#quiz" className="footer-link">Quiz</a>
+              </div>
+              <div>
+                <div className="footer-col-title">Resources</div>
+                <a href="https://seatru.umt.edu.my" className="footer-link" target="_blank">SEATRU</a>
+                <a href="https://www.iucnredlist.org" className="footer-link" target="_blank">IUCN Red List</a>
+                <a href="https://www.umt.edu.my" className="footer-link" target="_blank">UMT</a>
+              </div>
+            </div>
+          </div>
+          <div className="footer-bottom">
+            <span>© 2026 Penyu. Built for conservation awareness.</span>
+            <span>Data from IUCN, SEATRU & published research</span>
+          </div>
+        </footer>
+      );
+    }
+
+    // App
+    function App() {
+      return (
+        <>
+          <ReadingProgress />
+          <Nav />
+          <Hero />
+          <StatsBanner />
+          <TerengganuSection />
+          <SpeciesSection />
+          <SizeComparison />
+          <ConservationSection />
+          <TimelineSection />
+          <QuizSection />
+          <ComparisonSection />
+          <CTASection />
+          <Footer />
+        </>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+
+</html>
